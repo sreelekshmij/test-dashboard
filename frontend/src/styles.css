@@ -214,9 +214,9 @@ tbody tr:hover { background: #fafcfb; }
 .sort-button svg { color: #81938f; }
 .service-link { gap: 11px; font-size: 14px; font-weight: 650; text-align: left; white-space: nowrap; }
 .service-icon { width: 34px; height: 34px; border-radius: 10px; background: #e4f2ed; color: #147c68; }
-.service-auth, .service-reporting { background: #eeeafb; color: #6654ab; }
-.service-payments, .service-notifications { background: #fff0d9; color: #ad6919; }
-.service-catalog, .service-storage { background: #e6eefb; color: #4169a4; }
+.service-auth-api, .service-reports { background: #eeeafb; color: #6654ab; }
+.service-payments-api, .service-notifications { background: #fff0d9; color: #ad6919; }
+.service-media-resize, .service-ledger { background: #e6eefb; color: #4169a4; }
 .service-search { background: #fbe8ec; color: #a34f68; }
 .volume-cell { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
 .volume-track { display: block; width: clamp(32px, 5vw, 76px); height: 5px; background: #e7efeb; border-radius: 6px; overflow: hidden; }
@@ -282,3 +282,5 @@ tbody tr:hover { background: #fafcfb; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+.table-note { padding: 10px 22px 15px; color: var(--muted); font-size: 12px; line-height: 1.5; border-top: 1px solid var(--line); }

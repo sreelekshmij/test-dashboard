@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertCircle, CalendarDays, Clock3, ShieldAlert, Zap } from 'lucide-react';
+import { AlertCircle, CalendarDays, DollarSign, ShieldAlert, Zap } from 'lucide-react';
 import WorkspaceHeader from '../components/WorkspaceHeader';
 import FilterBar from '../components/FilterBar';
 import MetricCard from '../components/MetricCard';
@@ -7,7 +7,7 @@ import RequestChart from '../components/RequestChart';
 import InsightCard from '../components/InsightCard';
 import ServiceTable from '../components/ServiceTable';
 import { useDebouncedValue, useOverview } from '../hooks/useOverview';
-import { formatCompact, formatLatency, formatNumber, formatRange, formatRate } from '../utils/format';
+import { formatCompact, formatCost, formatNumber, formatRange, formatRate } from '../utils/format';
 
 const initialFilters = { service: '', search: '', from: '', to: '' };
 
@@ -33,7 +33,7 @@ export default function OverviewPage() {
           <div>
             <div className="eyebrow"><span /> Operations overview</div>
             <h1>Usage overview</h1>
-            <p>Monitor service traffic, reliability and response times at a glance.</p>
+            <p>Monitor service traffic, reliability and spend at a glance.</p>
           </div>
           <div className="period-card">
             <span className="period-icon"><CalendarDays size={19} /></span>
@@ -65,9 +65,11 @@ export default function OverviewPage() {
               <MetricCard icon={ShieldAlert} tone="amber" label="Error rate"
                 value={formatRate(report.summary.errorRate)}
                 detail={`${formatNumber(report.summary.errorCount)} failed requests`} />
-              <MetricCard icon={Clock3} tone="violet" label="Avg. latency"
-                value={formatLatency(report.summary.averageLatencyMs)}
-                detail="Weighted by request volume" />
+              <MetricCard icon={DollarSign} tone="violet" label="Reported cost"
+                value={formatCost(report.summary.costUsd)}
+                detail={report.summary.missingCostRows
+                  ? `${report.summary.missingCostRows} missing or invalid cost ${report.summary.missingCostRows === 1 ? 'entry' : 'entries'} excluded`
+                  : 'Total spend in this view'} />
             </section>
             <div className="visuals-grid">
               <RequestChart daily={report.daily} />

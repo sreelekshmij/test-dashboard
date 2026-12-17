@@ -1,19 +1,20 @@
 import React, { useState } from 'react';
 import {
-  Activity, ArrowDown, ArrowUp, ArrowUpDown, Bell, Boxes, CreditCard,
+  Activity, ArrowDown, ArrowUp, ArrowUpDown, Bell, CreditCard, Image, Wallet,
   Database, FileBarChart, KeyRound, Search, Waypoints
 } from 'lucide-react';
-import { formatLatency, formatNumber, formatRate } from '../utils/format';
+import { formatCost, formatLatency, formatNumber, formatRate } from '../utils/format';
 
 const icons = {
-  gateway: Waypoints, auth: KeyRound, payments: CreditCard, catalog: Boxes,
-  search: Search, notifications: Bell, reporting: FileBarChart, storage: Database
+  'web-gateway': Waypoints, 'auth-api': KeyRound, 'payments-api': CreditCard,
+  search: Search, notifications: Bell, reports: FileBarChart, 'media-resize': Image, ledger: Wallet
 };
 
 const columns = [
   { key: 'requests', label: 'Requests' },
   { key: 'errorRate', label: 'Error rate' },
-  { key: 'averageLatencyMs', label: 'Avg. latency' }
+  { key: 'weightedP95Ms', label: 'Weighted p95' },
+  { key: 'costUsd', label: 'Reported cost' }
 ];
 
 function rateBand(rate) {
@@ -74,7 +75,8 @@ export default function ServiceTable({ services, onSelect }) {
                     <td><span className={`rate-badge ${band}`} title="Error rate bands: low below 1%, watch 1–2%, high 2% or more">
                       <i />{formatRate(service.errorRate)}
                     </span></td>
-                    <td className="latency-cell">{formatLatency(service.averageLatencyMs)}</td>
+                    <td className="latency-cell">{formatLatency(service.weightedP95Ms)}</td>
+                    <td className="latency-cell">{formatCost(service.costUsd)}{service.missingCostRows > 0 ? ' *' : ''}</td>
                   </tr>
                 );
               })}
@@ -82,6 +84,7 @@ export default function ServiceTable({ services, onSelect }) {
           </table>
         </div>
       ) : <div className="table-empty">No services match your filters.</div>}
+      {sorted.length > 0 && <p className="table-note">Weighted p95 is the request-weighted average of reported daily regional p95 values. * Cost excludes missing or invalid entries.</p>}
     </section>
   );
 }

@@ -17,3 +17,6 @@ export function formatRange(daily = []) {
   if (first === last) return formatDate(first, true);
   return formatDate(first, first.slice(0, 4) !== last.slice(0, 4)) + ' – ' + formatDate(last, true);
 }
+
+const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+export const formatCost = (n) => n == null ? '—' : currency.format(n);

@@ -10,14 +10,23 @@ function summarize(rows) {
   const totals = rows.reduce((acc, row) => {
     acc.requests += row.requests;
     acc.errorCount += row.errorCount;
-    acc.latencyTotal += row.averageLatencyMs * row.requests;
+    if (row.p95Ms != null) {
+      acc.p95Total += row.p95Ms * row.requests;
+      acc.p95Requests += row.requests;
+    }
+    if (row.costUsd != null) {
+      acc.cost += row.costUsd;
+      acc.costRows++;
+    }
     return acc;
-  }, { requests: 0, errorCount: 0, latencyTotal: 0 });
+  }, { requests: 0, errorCount: 0, p95Total: 0, p95Requests: 0, cost: 0, costRows: 0 });
   return {
     requests: totals.requests,
     errorCount: totals.errorCount,
     errorRate: totals.requests ? round(totals.errorCount / totals.requests * 100) : null,
-    averageLatencyMs: totals.requests ? round(totals.latencyTotal / totals.requests) : null
+    weightedP95Ms: totals.p95Requests ? round(totals.p95Total / totals.p95Requests) : null,
+    costUsd: totals.costRows ? round(totals.cost) : null,
+    missingCostRows: rows.length - totals.costRows
   };
 }
 
@@ -73,7 +82,7 @@ async function getUsage(filters) {
     if (to) query.date.$lte = to;
   }
   const rows = await Usage.find(query)
-    .select('service date requests errorCount averageLatencyMs -_id')
+    .select('service date region requests errorCount p95Ms costUsd -_id')
     .sort({ date: 1, service: 1 }).lean();
   return buildReport(rows, selectedServices);
 }
