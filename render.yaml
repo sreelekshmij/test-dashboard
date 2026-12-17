@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: service-pulse
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm ci --prefix api --omit=dev && npm ci --prefix frontend --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22.14.0"
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false

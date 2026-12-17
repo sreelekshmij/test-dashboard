@@ -90,3 +90,14 @@ The tests cover normalization, query validation, weighted metrics, the sample in
 ## One thing I would change
 
 I would add an importer for the actual usage dataset once its format is available. It would reuse the existing normalization rules and report rejected or duplicate rows, so an operations lead could verify data quality before reviewing the dashboard.
+
+## Deploy on Render
+
+The included `render.yaml` defines one free Node web service. Express serves the built React app and the API from the same origin.
+
+1. In Render, create a Blueprint from this repository on `main`.
+2. Supply `MONGODB_URI` as a secret when prompted. Use a database containing the sample records or seed a development database locally first.
+3. In Atlas Network Access, allow the service’s outbound IP ranges shown in Render’s Connect menu. See [Render’s Atlas guide](https://render.com/docs/connect-to-mongodb-atlas).
+4. After deployment, open the Render URL and check `/api/health`.
+
+The free instance is intended for a demo and can sleep when idle. The dashboard and read endpoints are public. Use a dedicated, least-privilege database user and only non-sensitive demo data.
