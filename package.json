@@ -1,0 +1,10 @@
+{
+  "name": "service-pulse",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "test": "npm --prefix api test && npm --prefix frontend test",
+    "build": "npm --prefix frontend run build"
+  }
+}

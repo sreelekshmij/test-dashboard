@@ -6,7 +6,7 @@
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
-    "dev": "nodemon --legacy-watch --watch src src/index.js",
+    "dev": "nodemon --exitcrash --legacy-watch --watch src src/index.js",
     "seed": "node src/data/seed.js",
     "test": "node --test test/*.test.js"
   },

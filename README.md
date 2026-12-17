@@ -10,38 +10,43 @@ A MERN dashboard for reviewing daily usage across eight services.
 - `api/src/controllers`, `routes`, `validations` — HTTP endpoints and input checks
 - `api/src/middleware` — centralized error responses
 - `api/src/data` — synthetic sample data and seed command
-- `frontend/` — React and Vite starter
+- `frontend/` — React and Vite dashboard
 
 ## Run locally
 
 Use Node.js 22.12 or newer and a local MongoDB instance or a hosted MongoDB database.
 
-In the API terminal:
+Install dependencies from the project root:
 
 ```bash
-cd api
-npm ci
-cp .env.example .env
+npm ci --prefix api
+npm ci --prefix frontend
+cp api/.env.example api/.env
 ```
 
-Set `MONGODB_URI` in `api/.env` to your database connection string. The example uses a local MongoDB instance on port 27017. Keep credentials in the ignored `.env` file.
+Set `MONGODB_URI` in `api/.env` to your database connection string. Keep credentials in the ignored `.env` file.
 
-Seed a development database, then start the API:
+For an empty development database, optionally add the synthetic sample data:
 
 ```bash
-npm run seed
+npm run seed --prefix api
+```
+
+Start both servers with one command:
+
+```bash
 npm run dev
 ```
 
-In a second terminal:
+Open http://localhost:5173. The API listens on port 5000. Stop any existing instances using these ports before starting both servers. For separate terminals, run `npm run dev --prefix api` and `npm run dev --prefix frontend`.
 
-```bash
-cd frontend
-npm ci
-npm run dev
-```
+For alternate ports, set `PORT` for the API and `FRONTEND_PORT` and `API_PROXY_TARGET` for Vite. Update `CLIENT_URL` in the API environment when changing the frontend origin.
 
-Open http://localhost:5173. The Vite server proxies `/api` to port 5000. The frontend currently displays the API connection status.
+## Dashboard
+
+The overview shows total requests, error rate, weighted average latency, daily traffic, and a service comparison. Filter by service, search service names, or apply a UTC date range. The reliability insight highlights an error-rate increase across two complete seven-day windows. Service table columns can be sorted. Error-rate colors use bands below 1%, 1% to below 2%, and 2% or higher.
+
+The frontend uses React Router, Axios, Yup and React Hot Toast. Its source is organized into routes, pages, components, services, hooks, utilities and validations.
 
 ## API
 
@@ -65,11 +70,23 @@ No source dataset was supplied. `npm run seed` generates synthetic records for t
 
 The sample includes inconsistent service casing and whitespace, numeric strings, a duplicate, invalid dates, a negative count and one missing day. Normalization maps service names to IDs, converts numeric strings, rejects invalid records and keeps the last valid duplicate. Missing days remain absent. Seed output reports rejected and duplicate counts.
 
+## How it works
+
+The API reads daily service records from MongoDB and returns a summary, daily totals, per-service metrics and an optional reliability insight. The React page requests this report through the Vite API proxy and updates it when filters change.
+
+The seed normalizes source rows before insertion. It rejects invalid counts and dates, keeps the last valid duplicate, and leaves missing days absent. Latency is weighted by request count so low-volume days do not receive the same weight as high-volume days.
+
 ## Checks
 
+Run these commands from the project root.
+
 ```bash
-cd api
 npm test
+npm run build
 ```
 
-The tests cover normalization, validation, weighted metrics and the sample insight.
+The tests cover normalization, query validation, weighted metrics, the sample insight, date-range validation and display formatting. The dashboard was also checked in a browser against Atlas, including service filtering, date validation and reset.
+
+## One thing I would change
+
+I would add an importer for the actual usage dataset once its format is available. It would reuse the existing normalization rules and report rejected or duplicate rows, so an operations lead could verify data quality before reviewing the dashboard.
